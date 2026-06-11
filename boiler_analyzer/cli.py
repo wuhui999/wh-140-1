@@ -129,9 +129,10 @@ def validate(ctx: click.Context, csv_file: str,
             sev = issue["severity"].upper()
             prefix = {"CRITICAL": "🔴", "ERROR": "🟠", "WARNING": "🟡"}.get(sev, "  ")
             row = f"行{issue['row_index']}" if issue["row_index"] is not None else "全局"
+            rule = f" [{issue['rule_name']}]" if issue.get("rule_name") else ""
             click.echo(
                 f"{prefix} [{sev:8s}] {row:8s} | "
-                f"{issue['field']:20s} | {issue['message']}"
+                f"{issue['field']:20s} |{rule} {issue['message']}"
             )
 
     if json_output:

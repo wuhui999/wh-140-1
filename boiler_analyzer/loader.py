@@ -1,4 +1,5 @@
 import os
+import re
 import glob
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -10,9 +11,30 @@ from .validator import Validator
 
 class DataLoader:
     SUPPORTED_EXTENSIONS = [".csv", ".CSV"]
+    COLUMN_UNIT_PATTERN = re.compile(r'^(.+?)\s*[\(\[（【]\s*(.+?)\s*[\)\]）】]$')
 
     def __init__(self, config: Config):
         self.config = config
+
+    @staticmethod
+    def parse_column_with_unit(column_name: str) -> Tuple[str, Optional[str]]:
+        m = DataLoader.COLUMN_UNIT_PATTERN.match(column_name.strip())
+        if m:
+            field = m.group(1).strip()
+            unit = m.group(2).strip()
+            return field, unit
+        return column_name.strip(), None
+
+    @staticmethod
+    def parse_column_units(columns: List[str]) -> Tuple[List[str], Dict[str, str]]:
+        new_columns = []
+        unit_map: Dict[str, str] = {}
+        for col in columns:
+            field, unit = DataLoader.parse_column_with_unit(col)
+            new_columns.append(field)
+            if unit is not None:
+                unit_map[field] = unit
+        return new_columns, unit_map
 
     @staticmethod
     def _coerce_types(df: pd.DataFrame) -> pd.DataFrame:
@@ -35,6 +57,12 @@ class DataLoader:
         if path.suffix not in self.SUPPORTED_EXTENSIONS:
             raise ValueError(f"不支持的文件格式: {path.suffix}, 仅支持 CSV")
         df = pd.read_csv(path, encoding="utf-8")
+        new_columns, unit_map = self.parse_column_units(list(df.columns))
+        df.columns = new_columns
+        if not hasattr(df, "attrs"):
+            df.attrs = {}
+        df.attrs["column_units"] = unit_map
+        df.attrs["source_file"] = str(path)
         df = self._coerce_types(df)
         return df
 

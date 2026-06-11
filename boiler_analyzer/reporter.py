@@ -130,8 +130,8 @@ class Reporter:
                 if errors_list or warnings_list:
                     lines.append("#### 异常记录")
                     lines.append("")
-                    lines.append("| 行号 | 字段 | 级别 | 描述 | 值 |")
-                    lines.append("|------|------|------|------|----|")
+                    lines.append("| 行号 | 字段 | 级别 | 规则 | 描述 | 值 |")
+                    lines.append("|------|------|------|------|------|----|")
                     for issue in (errors_list + warnings_list):
                         sev = issue.get("severity", "")
                         sev_label = {
@@ -139,10 +139,11 @@ class Reporter:
                             "error": "🟠 错误",
                             "warning": "🟡 警告"
                         }.get(sev, sev)
+                        rule = issue.get("rule_name", "") or "-"
                         lines.append(
                             f"| {issue.get('row_index', '全局')} | "
                             f"{issue.get('field', '')} | {sev_label} | "
-                            f"{issue.get('message', '')} | {issue.get('value', '')} |"
+                            f"{rule} | {issue.get('message', '')} | {issue.get('value', '')} |"
                         )
                     lines.append("")
 
@@ -195,6 +196,20 @@ class Reporter:
             max_v = t.get("max", "") if isinstance(t, dict) else ""
             lines.append(f"| {label} | {min_v} | {warn_min} | {warn_max} | {max_v} | {unit} |")
         lines.append("")
+
+        abnormal_rules = self.config.abnormal_conditions
+        if abnormal_rules:
+            lines.append("## 五、异常判定规则")
+            lines.append("")
+            lines.append("| 规则名称 | 判定表达式 | 级别 |")
+            lines.append("|----------|------------|------|")
+            for rule in abnormal_rules:
+                name = rule.get("name", "未命名")
+                cond = rule.get("condition", "-")
+                sev = rule.get("severity", "warning")
+                sev_label = {"critical": "严重", "warning": "警告", "error": "错误"}.get(sev, sev)
+                lines.append(f"| {name} | `{cond}` | {sev_label} |")
+            lines.append("")
 
         return "\n".join(lines)
 

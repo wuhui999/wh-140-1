@@ -1,0 +1,2 @@
+timestamp,fuel_type,oxygen_content(ppm),exhaust_temp(F),fuel_flow(kg/h),steam_flow(t/h),load_rate(%),feedwater_temp(C),ambient_temp(C),co_content(ppm)
+2026-06-03 08:00:00,natural_gas,5.0,120.0,850.0,25.0,85.0,104.0,22.0,50.0
