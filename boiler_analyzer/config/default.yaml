@@ -1,0 +1,160 @@
+
+fuel_properties:
+  bituminous_coal:
+    name: 烟煤
+    lhv: 23000
+    lhv_unit: kJ/kg
+    carbon: 65
+    hydrogen: 4
+    sulfur: 1.5
+    moisture: 8
+    ash: 12
+    density: 1300
+    density_unit: kg/m3
+
+  anthracite:
+    name: 无烟煤
+    lhv: 25000
+    lhv_unit: kJ/kg
+    carbon: 80
+    hydrogen: 3
+    sulfur: 0.8
+    moisture: 5
+    ash: 10
+    density: 1400
+    density_unit: kg/m3
+
+  natural_gas:
+    name: 天然气
+    lhv: 36000
+    lhv_unit: kJ/m3
+    carbon: 75
+    hydrogen: 23
+    sulfur: 0.002
+    moisture: 0
+    ash: 0
+    density: 0.72
+    density_unit: kg/m3
+
+  diesel:
+    name: 柴油
+    lhv: 42600
+    lhv_unit: kJ/kg
+    carbon: 86
+    hydrogen: 13
+    sulfur: 0.3
+    moisture: 0.05
+    ash: 0.01
+    density: 840
+    density_unit: kg/m3
+
+  biomass:
+    name: 生物质
+    lhv: 16000
+    lhv_unit: kJ/kg
+    carbon: 45
+    hydrogen: 6
+    sulfur: 0.1
+    moisture: 20
+    ash: 5
+    density: 500
+    density_unit: kg/m3
+
+thresholds:
+  excess_air_ratio:
+    min: 1.0
+    max: 2.0
+    warning_min: 1.2
+    warning_max: 1.8
+
+  combustion_efficiency:
+    min: 70
+    max: 98
+    warning_min: 80
+
+  exhaust_temp:
+    max: 250
+    warning_max: 220
+
+  oxygen_content:
+    min: 2.0
+    max: 10.0
+    warning_min: 3.0
+    warning_max: 8.0
+
+  so2_emission:
+    max: 8000
+    warning_max: 5000
+    unit: mg/m3
+
+  nox_emission:
+    max: 1200
+    warning_max: 800
+    unit: mg/m3
+
+  co_emission:
+    max: 2000
+    warning_max: 800
+    unit: mg/m3
+
+  dust_emission:
+    max: 6000
+    warning_max: 3000
+    unit: mg/m3
+
+formula_params:
+  ambient_temp: 20
+  ambient_pressure: 101.325
+  reference_o2: 3.5
+  co2_reference: 13
+  nox_factor: 1.2
+  dust_factor: 0.8
+  excess_air_baseline_temp: 100
+
+required_fields:
+  - timestamp
+  - fuel_type
+  - oxygen_content
+  - exhaust_temp
+  - fuel_flow
+  - steam_flow
+
+optional_fields:
+  - load_rate
+  - feedwater_temp
+  - ambient_temp
+  - co_content
+  - fuel_lhv_override
+
+field_units:
+  oxygen_content: "%"
+  exhaust_temp: "C"
+  fuel_flow: "kg/h"
+  steam_flow: "t/h"
+  load_rate: "%"
+  feedwater_temp: "C"
+  co_content: "ppm"
+  fuel_lhv_override: "kJ/kg"
+
+abnormal_conditions:
+  - name: 低氧燃烧
+    condition: oxygen_content < thresholds.oxygen_content.warning_min
+    severity: warning
+  - name: 高氧燃烧
+    condition: oxygen_content > thresholds.oxygen_content.warning_max
+    severity: warning
+  - name: 排烟温度过高
+    condition: exhaust_temp > thresholds.exhaust_temp.warning_max
+    severity: warning
+  - name: 排烟温度严重过高
+    condition: exhaust_temp > thresholds.exhaust_temp.max
+    severity: critical
+  - name: 效率偏低
+    condition: combustion_efficiency < thresholds.combustion_efficiency.warning_min
+    severity: warning
+  - name: 过量空气系数过低
+    condition: excess_air_ratio < thresholds.excess_air_ratio.warning_min
+    severity: warning
+  - name: 过量空气系数过高
+    condition: excess_air_ratio > thresholds.excess_air_ratio.warning_max
+    severity: warning
